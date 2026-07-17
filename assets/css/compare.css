@@ -1,0 +1,2034 @@
+/**
+ * Car Comparison Styles
+ * Save as: assets/css/compare.css
+ */
+
+/* =====================================================================
+   Theme tokens — Modern "Electric Blue / Midnight" palette (2026)
+   Change the values in the first block to re-skin the whole frontend.
+   ===================================================================== */
+:root {
+    /* Brand */
+    --fg-primary:       #2563EB;   /* electric blue */
+    --fg-primary-dark:  #1E3A8A;   /* midnight */
+    --fg-accent:        #38BDF8;   /* sky glow */
+
+    /* Neutrals */
+    --fg-ink:           #0F172A;   /* near-black text */
+    --fg-muted:         #64748B;   /* secondary text */
+    --fg-surface:       #F8FAFC;   /* cool off-white */
+    --fg-surface-2:     #EEF2F7;
+    --fg-white:         #FFFFFF;
+    --fg-border:        rgba(15, 23, 42, 0.08);
+
+    /* Shape & depth */
+    --fg-radius:        16px;
+    --fg-radius-sm:     10px;
+    --fg-radius-lg:     22px;
+    --fg-shadow-sm:     0 1px 2px rgba(15,23,42,.06), 0 2px 6px rgba(15,23,42,.06);
+    --fg-shadow-md:     0 6px 18px rgba(15,23,42,.08);
+    --fg-shadow-lg:     0 18px 40px rgba(15,23,42,.14);
+    --fg-glow:          0 8px 22px rgba(37,99,235,.32);
+
+    /* Gradients & motion */
+    --fg-grad:          linear-gradient(135deg, #2563EB 0%, #1E3A8A 100%);
+    --fg-grad-accent:   linear-gradient(135deg, #38BDF8 0%, #2563EB 100%);
+    --fg-ease:          cubic-bezier(.4, 0, .2, 1);
+
+    /* Back-compat aliases so the existing rules below keep working */
+    --final-gear-maroon:   var(--fg-primary);
+    --final-gear-gold:     var(--fg-accent);
+    --text-main:        var(--fg-ink);
+    --text-light:       #FFFFFF;
+    --bg-white:         #FFFFFF;
+    --bg-light-gray:    var(--fg-surface);
+    --font-family:      inherit;
+}
+
+/* Compare Button */
+.compare-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: var(--bg-white);
+    border: 2px solid var(--final-gear-maroon);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    color: var(--final-gear-maroon);
+    font-family: var(--font-family);
+}
+
+.compare-btn:hover {
+    background: var(--final-gear-maroon);
+    color: var(--text-light);
+}
+
+.compare-btn.in-compare {
+    background: var(--final-gear-gold);
+    border-color: var(--final-gear-gold);
+    color: var(--final-gear-maroon);
+}
+
+.compare-btn.in-compare:hover {
+    background: var(--final-gear-maroon);
+    border-color: var(--final-gear-maroon);
+    color: var(--text-light);
+}
+
+.compare-btn .compared-text {
+    display: none;
+}
+
+.compare-btn.in-compare .compare-text {
+    display: none;
+}
+
+.compare-btn.in-compare .compared-text {
+    display: inline;
+}
+
+.compare-icon {
+    font-size: 18px;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.compare-btn.added-animation {
+    animation: pulse 0.6s ease;
+}
+
+/* Floating Compare Button */
+.floating-compare-btn {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--final-gear-maroon);
+    color: var(--text-light);
+    padding: 15px 25px;
+    border-radius: 50px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    cursor: pointer;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+    font-family: var(--font-family);
+}
+
+.floating-compare-btn:hover {
+    background: var(--final-gear-gold);
+    color: var(--final-gear-maroon);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+}
+
+.floating-compare-btn .compare-count {
+    background: var(--text-light);
+    color: var(--final-gear-maroon);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.floating-compare-btn .compare-label {
+    font-weight: 600;
+    font-size: 16px;
+    font-family: var(--font-family);
+}
+
+/* Compare Page Layout */
+.final-gear-compare-wrapper {
+    display: flex;
+    gap: 30px;
+    padding: 40px 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+    animation: fadeInPage 0.6s ease;
+    font-family: var(--font-family);
+}
+
+@keyframes fadeInPage {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.compare-container {
+    flex: 1;
+}
+
+.compare-sidebar {
+    width: 300px;
+    flex-shrink: 0;
+}
+
+/* Compare Table */
+.compare-table-wrapper {
+    overflow-x: auto;
+    background: var(--bg-white);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.compare-table {
+    width: 100%;
+    min-width: 800px;
+    border:none;
+}
+
+.compare-table th,
+.compare-table td {
+    padding: 18px 20px;
+    text-align: left;
+    transition: all 0.3s ease;
+    font-family: var(--font-family);
+}
+
+table.compare-table {
+    margin: 0;
+}
+
+.compare-table tbody tr:hover td {
+    background: var(--bg-light-gray);
+}
+
+.compare-table thead th {
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg-light-gray);
+    border: none;
+}
+
+.compare-table .field-label-col {
+    width: 200px;
+    font-weight: 600;
+    color: var(--text-main);
+    font-size: 22px;
+}
+
+.compare-table .field-label {
+    font-weight: 400;
+    color: var(--text-main);
+    background: linear-gradient(90deg, var(--bg-light-gray) 0%, var(--bg-white) 100%);
+    position: relative;
+    border:none;
+    font-size: 14px;
+}
+
+.compare-table .field-label::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 60%;
+    background: var(--final-gear-gold);
+}
+
+.compare-table .compare-col {
+    width: calc((100% - 200px) / 3);
+    vertical-align: top;
+    background: var(--bg-white);
+}
+
+.compare-table .field-value {
+    color: var(--text-main);
+    font-weight: 400;
+    font-size: 14px;
+    border:none;
+}
+
+/* Car Header in Compare Table */
+.compare-car-header {
+    min-height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.compare-car-header.removing {
+    opacity: 0;
+    transform: scale(0.9) translateY(-20px);
+}
+
+.car-info {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    position: relative;
+    animation: slideInUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.car-image {
+    width: 100%;
+    height: 160px;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--bg-light-gray) 0%, var(--bg-light-gray) 100%);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+
+.car-image:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+.car-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.car-image:hover img {
+    transform: scale(1.05);
+}
+
+.no-image {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: var(--font-family);
+}
+
+.car-details {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 0 4px;
+}
+
+.car-price {
+    padding: 10px 20px;
+    background: var(--final-gear-maroon);
+    width: fit-content;
+    border-radius: 10px;
+    color: var(--text-light);
+    font-weight: 600;
+    font-family: var(--font-family);
+}
+
+.car-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--text-main);
+    line-height: 1.4;
+    letter-spacing: -0.3px;
+    font-family: var(--font-family);
+}
+
+.view-details {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--final-gear-maroon);
+    text-decoration: none !important;
+    padding: 8px 16px;
+    background: linear-gradient(135deg, rgba(78, 13, 18, 0.1) 0%, rgba(209, 175, 101, 0.1) 100%);
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    align-self: flex-start;
+    font-family: var(--font-family);
+}
+
+.view-details::after {
+    content: '→';
+    font-size: 16px;
+    transition: transform 0.3s ease;
+}
+
+.view-details:hover {
+    background: linear-gradient(135deg, var(--final-gear-maroon) 0%, var(--final-gear-gold) 100%);
+    color: var(--text-light);
+    transform: translateX(2px);
+    box-shadow: 0 4px 12px rgba(78, 13, 18, 0.3);
+}
+
+.view-details:hover::after {
+    transform: translateX(4px);
+}
+
+/* Add Car Button */
+.add-car-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 35px;
+    background: linear-gradient(135deg, var(--bg-light-gray) 0%, var(--bg-light-gray) 100%);
+    border: 1px dashed #999;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 100%;
+    color: #718096;
+    font-weight: 600;
+    animation: fadeIn 0.5s ease;
+    font-family: var(--font-family);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.add-car-btn:hover {
+    background: linear-gradient(135deg, var(--final-gear-maroon) 0%, var(--final-gear-gold) 100%);
+    border-color: var(--final-gear-maroon);
+    color: var(--text-light);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(78, 13, 18, 0.3);
+}
+
+.add-car-btn .plus-icon {
+    font-size: 36px;
+    font-weight: 300;
+    transition: transform 0.3s ease;
+}
+
+.add-car-btn:hover .plus-icon {
+    transform: rotate(90deg) scale(1.1);
+}
+
+/* Remove Car Button */
+.remove-car-btn {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--final-gear-maroon) 0%, var(--final-gear-maroon) 100%);
+    color: var(--text-light);
+    border: 3px solid var(--bg-white);
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    line-height: 1;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 12px rgba(78, 13, 18, 0.4);
+    z-index: 10;
+}
+
+.remove-car-btn:hover {
+    background: linear-gradient(135deg, var(--final-gear-gold) 0%, var(--final-gear-maroon) 100%);
+    transform: scale(1.15) rotate(90deg);
+    box-shadow: 0 6px 20px rgba(78, 13, 18, 0.6);
+}
+
+.remove-car-btn:active {
+    transform: scale(0.95) rotate(90deg);
+}
+
+.remove-car-btn .remove-icon {
+    display: block;
+    line-height: 1;
+    font-weight: 300;
+}
+
+/* ===================================================
+   SINGLE POST PAGE STYLES (from class-frontend.php)
+   =================================================== */
+
+.final-gear-wrapper {
+    max-width: 1200px;
+    margin: 40px auto;
+    color: inherit;
+    line-height: 1.6;
+    font-family: var(--font-family);
+}
+
+.final-gear-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 25px;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 20px;
+}
+
+.final-gear-brand {
+    display: block;
+    color: var(--final-gear-maroon);
+    font-size: inherit;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: var(--font-family);
+}
+
+.final-gear-price-tag {
+    font-size: inherit;
+    font-weight: 800;
+    background: var(--final-gear-maroon);
+    font-family: var(--font-family);
+    color: var(--text-light);
+    padding: 10px 20px;
+    border-radius: 6px;
+}
+
+.final-gear-layout {
+    display: grid;
+    grid-template-columns: 1fr 350px;
+    gap: 40px;
+}
+
+.section-title {
+    font-size: inherit;
+    border-left: 4px solid var(--final-gear-maroon);
+    padding-left: 15px;
+    margin: 40px 0 20px;
+    font-family: var(--font-family);
+}
+
+.final-gear-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.final-gear-grid-1 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+}
+
+.grid-item {
+    border: 1px solid #eee;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: 6px;
+    font-family: var(--font-family);
+}
+
+.grid-item .dashicons {
+    color: var(--final-gear-maroon);
+    font-size: 20px;
+}
+
+.item-text small {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #888;
+    font-family: var(--font-family);
+}
+
+.item-text span {
+    font-weight: 500;
+    font-size: 14px;
+    font-family: var(--font-family);
+    color: var(--final-gear-maroon);
+}
+
+.feature-pill {
+    border: none;
+    font-weight: 400;
+    color: var(--text-main);
+    font-family: var(--font-family);
+}
+
+.feature-pill .dashicons {
+    color: var(--final-gear-maroon);
+}
+
+.thumb-nav {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+}
+
+.gal-thumb {
+    width: 100px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.gal-thumb:hover {
+    opacity: 0.8;
+    transform: translateY(-2px);
+}
+
+#main-view {
+    width: 100%;
+    border-radius: 8px;
+    height: 500px;
+    object-fit: cover;
+}
+
+.sidebar-box {
+    background: var(--bg-white);
+    border: 1px solid #ddd;
+    padding: 25px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-family: var(--font-family);
+}
+
+.final-gear-sticky {
+    position: sticky;
+    top: 20px;
+}
+
+.final-gear-features-container {
+    width: 100%;
+    margin-top: 20px;
+}
+
+.final-gear-features-grid-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px 25px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.final-gear-features-grid-list li {
+    display: flex;
+    align-items: center;
+    border-radius: 4px;
+    font-size: 14px;
+    color: var(--text-main);
+    font-family: var(--font-family);
+}
+
+.final-gear-features-grid-list li .dashicons {
+    color: var(--final-gear-maroon);
+    margin-right: 10px;
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+/* ===================================================
+   PAGINATION STYLES
+   =================================================== */
+
+.final-gear-pagination {
+    margin-top: 40px;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.final-gear-pagination ul {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    gap: 8px;
+    align-items: center;
+}
+
+.final-gear-pagination li a,
+.final-gear-pagination li span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background-color: var(--bg-white);
+    color: #334155;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    font-family: var(--font-family);
+}
+
+.final-gear-pagination li a:hover {
+    background-color: #f8fafc;
+    border-color: #cbd5e1;
+    color: var(--final-gear-maroon);
+    transform: translateY(-2px);
+}
+
+.final-gear-pagination li span.current {
+    background-color: var(--final-gear-maroon);
+    color: var(--text-light);
+    border-color: var(--final-gear-maroon);
+    box-shadow: 0 4px 6px -1px rgba(78, 13, 18, 0.2);
+}
+
+.final-gear-pagination li a.prev,
+.final-gear-pagination li a.next {
+    font-size: 18px;
+    background-color: #f1f5f9;
+}
+
+/* ===================================================
+   CARD STYLES (Archive & Shortcode)
+   =================================================== */
+
+.final-gear-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid #eee;
+    transition: all 0.3s ease;
+    background: var(--bg-white);
+}
+
+.final-gear-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+}
+
+.final-gear-card a {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none !important;
+    color: inherit;
+    width: 100%;
+}
+
+.card-image {
+    position: relative;
+    width: 100%;
+    height: 200px;
+    overflow: hidden;
+    background: var(--bg-light-gray);
+}
+
+.card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.card-price {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--final-gear-maroon);
+    color: var(--text-light);
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 14px;
+    font-family: var(--font-family);
+}
+
+.card-content {
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    color: inherit;
+    font-family: var(--font-family);
+}
+
+.card-content h3 {
+    font-size: inherit;
+    font-weight: 600;
+    margin: 0 0 10px 0;
+    color: inherit;
+    font-family: var(--font-family);
+    line-height: 1.4;
+    text-decoration: none;
+    padding-bottom: 10px;
+}
+
+.card-specs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+/* Compare Button in Archive Cards */
+.final-gear-card .compare-btn {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    background: var(--final-gear-maroon);
+    color: var(--text-light);
+    border: none;
+    padding: 8px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    opacity: 1;
+    font-family: var(--font-family);
+}
+
+.final-gear-card:hover .compare-btn {
+    opacity: 1;
+    background: var(--final-gear-gold);
+    color: var(--final-gear-maroon);
+}
+
+.final-gear-card .compare-btn:hover {
+    background: var(--final-gear-gold);
+    color: var(--final-gear-maroon);
+    transform: scale(1.05);
+}
+
+.final-gear-card .compare-btn.added {
+    background: var(--final-gear-gold);
+    color: var(--final-gear-maroon);
+    opacity: 1;
+}
+
+.final-gear-card .compare-icon {
+    font-size: 14px;
+}
+
+.final-gear-svg-icon {
+    width: 30px;
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+    -moz-box-shadow: none !important;
+}
+
+/* ===================================================
+   SHORTCODE CARD STYLES
+   =================================================== */
+
+.final-gear-shortcode-card {
+    display: flex;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid #eee;
+    transition: all 0.3s ease;
+    background: var(--bg-white);
+    flex-direction: column;
+}
+
+.final-gear-shortcode-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+}
+
+.final-gear-shortcode-card a {
+    display: flex;
+    flex-direction: row;
+    text-decoration: none !important;
+    color: inherit;
+    width: 100%;
+    gap: 15px;
+}
+
+.sc-card-image {
+    position: relative;
+    height: 200px;
+    flex-shrink: 0;
+    overflow: hidden;
+    background: var(--bg-light-gray);
+}
+
+.sc-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.sc-card-price {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: var(--final-gear-maroon);
+    color: var(--text-light);
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 16px;
+    font-family: var(--font-family);
+}
+
+.sc-card-content {
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    color: inherit;
+    font-family: var(--font-family);
+    justify-content: space-between;
+}
+
+.sc-card-content h3 {
+    font-size: inherit;
+    font-weight: 600;
+    margin: 0 0 10px 0;
+    color: inherit;
+    font-family: var(--font-family);
+    line-height: 1.4;
+    text-decoration: none;
+}
+
+.sc-svg-icon {
+    width: 16px;
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+    -moz-box-shadow: none !important;
+}
+
+.sc-card-specs {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+/* Compare Button in Shortcode Cards */
+.final-gear-shortcode-card .sc-compare-btn {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    background: var(--final-gear-maroon);
+    color: var(--text-light);
+    border: none;
+    padding: 6px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    opacity: 1;
+    font-family: var(--font-family);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.final-gear-shortcode-card:hover .sc-compare-btn {
+    opacity: 1;
+    background: var(--final-gear-gold);
+    color: var(--final-gear-maroon);
+}
+
+.final-gear-shortcode-card .sc-compare-btn:hover,
+.final-gear-shortcode-card .sc-compare-btn.added {
+    background: var(--final-gear-gold);
+    color: var(--final-gear-maroon);
+    transform: scale(1.05);
+}
+
+.sc-spec-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    width: 30%;
+    padding: 5px;
+    border-radius: 4px;
+    box-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    justify-content: flex-start;
+}
+
+.sc-item-text small {
+    display: block;
+    font-size: 11px;
+    color: #666;
+    font-weight: 500;
+    font-family: var(--font-family);
+}
+
+.sc-item-text span {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-main);
+    font-family: var(--font-family);
+}
+
+.final-gear-shortcode-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.view-all-wrap {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.view-all-btn {
+    background: var(--final-gear-maroon);
+    color: var(--text-light);
+    padding: 12px 30px;
+    border-radius: 8px;
+    text-decoration: none !important;
+    font-weight: bold;
+    transition: 0.3s;
+    font-family: var(--font-family);
+    display: inline-block;
+}
+
+.view-all-btn:hover {
+    background: var(--final-gear-gold);
+    color: var(--final-gear-maroon);
+}
+
+/* ===================================================
+   ARCHIVE PAGE STYLES
+   =================================================== */
+
+.final-gear-archive-wrap {
+    background: inherit;
+    padding: 60px 0;
+    min-height: 80vh;
+}
+
+.final-gear-archive-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.final-gear-archive-header {
+    margin-bottom: 40px;
+}
+
+.final-gear-archive-header h1 {
+    font-family: var(--font-family);
+    font-size: inherit;
+    color: inherit;
+}
+
+.final-gear-archive-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 40px;
+    width: 100%;
+}
+
+.final-gear-sidebar-column {
+    width: 280px;
+    flex-shrink: 0;
+    display: block !important;
+    visibility: visible !important;
+}
+
+.final-gear-sidebar-column.sticky {
+    position: sticky;
+    top: 20px;
+}
+
+.final-gear-content-column {
+    flex: 1;
+    min-width: 0;
+    min-height: 600px;
+}
+
+.final-gear-archive-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    width: 100%;
+}
+
+/* ===================================================
+   FILTER FORM STYLES
+   =================================================== */
+
+.final-gear-filter-wrapper {
+    background: var(--bg-white);
+    padding: 24px;
+    border-radius: 16px;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    position: sticky;
+    top: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    transition: box-shadow 0.3s ease, transform 0.2s ease;
+}
+
+.final-gear-filter-wrapper:hover {
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.06);
+}
+
+/* Title */
+.filter-title {
+    font-size: 15px;
+    margin-bottom: 18px;
+    font-weight: 600;
+    font-family: var(--font-family);
+    color: inherit;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Item wrapper */
+.filter-item {
+    margin-bottom: 16px;
+}
+
+/* Labels */
+.filter-item label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: inherit;
+    font-family: var(--font-family);
+    opacity: 0.85;
+}
+
+/* Inputs & dropdowns */
+.filter-item input,
+.filter-item select {
+    width: 100%;
+    padding: 11px 12px;
+    border: none;
+    font-size: 14px;
+    font-family: var(--font-family);
+    color: inherit;
+    background: var(--bg-light-gray);
+    transition: all 0.25s ease;
+    height: 100%;
+}
+
+/* Focus & hover states */
+.filter-item input:focus,
+.filter-item select:focus {
+    border-color: var(--final-gear-maroon);
+    box-shadow: 0 0 0 3px rgba(128, 0, 0, 0.08);
+    outline: none;
+}
+
+.filter-item select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-color: var(--bg-white);
+}
+
+
+/* Reset button */
+.filter-reset-btn {
+    width: 100%;
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--final-gear-maroon);
+    color: var(--text-light);
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: var(--font-family);
+    transition: all 0.25s ease;
+    box-shadow: 0 6px 18px rgba(128, 0, 0, 0.2);
+}
+
+/* Button hover */
+.filter-reset-btn:hover {
+    background: var(--final-gear-gold);
+    color: var(--final-gear-maroon);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 25px rgba(128, 0, 0, 0.25);
+}
+
+/* Button active */
+.filter-reset-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 5px 15px rgba(128, 0, 0, 0.2);
+}
+
+/* Loader */
+#filter-loader {
+    text-align: center;
+    padding: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--final-gear-maroon);
+    display: none !important;
+}
+
+
+/* ===================================================
+   NO RESULTS MESSAGING
+   =================================================== */
+
+.final-gear-no-results {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--bg-light-gray);
+    border-radius: 12px;
+    border: 2px dashed #ccc;
+}
+
+.final-gear-no-results h4 {
+    font-size: 20px;
+    color: var(--text-main);
+    margin-bottom: 10px;
+    font-family: var(--font-family);
+}
+
+.final-gear-no-results p {
+    color: #666;
+    font-family: var(--font-family);
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .final-gear-compare-wrapper {
+        flex-direction: column;
+    }
+    
+    .compare-sidebar {
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .compare-table-wrapper {
+        border-radius: 0;
+    }
+    
+    .compare-table .field-label-col {
+        width: 150px;
+        font-size: 13px;
+    }
+    
+    .compare-table th,
+    .compare-table td {
+        padding: 10px;
+        font-size: 13px;
+    }
+    
+    .car-image {
+        height: 100px;
+    }
+    
+    .car-title {
+        font-size: 14px;
+    }
+    
+    .floating-compare-btn {
+        bottom: 20px;
+        right: 20px;
+        padding: 12px 20px;
+    }
+    
+    .floating-compare-btn .compare-label {
+        font-size: 14px;
+    }
+}
+
+/* ===================================================
+   RESPONSIVE DESIGN - ALL MEDIA QUERIES
+   =================================================== */
+
+/* Large Desktop (1200px and above) */
+@media (min-width: 1201px) {
+    .final-gear-archive-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Tablet & Medium (992px - 1200px) */
+@media (max-width: 1200px) {
+    .final-gear-compare-wrapper {
+        flex-direction: column;
+    }
+
+    .compare-sidebar {
+        width: 100%;
+    }
+
+    .final-gear-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .final-gear-grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .final-gear-archive-layout {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .final-gear-sidebar-column {
+        width: 100%;
+        position: relative;
+    }
+
+    .final-gear-sidebar-column.sticky {
+        position: relative;
+    }
+
+    .final-gear-filter-wrapper {
+        position: relative;
+    }
+
+    .final-gear-archive-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .final-gear-features-grid-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .final-gear-shortcode-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+
+/* Mobile Tablet (768px - 991px) */
+@media (max-width: 991px) {
+    .compare-table-wrapper {
+        border-radius: 0;
+    }
+
+    .compare-table .field-label-col {
+        width: 150px;
+        font-size: 13px;
+    }
+
+    .compare-table th,
+    .compare-table td {
+        padding: 10px;
+        font-size: 13px;
+    }
+
+    .car-image {
+        height: 100px;
+    }
+
+    .car-title {
+        font-size: 14px;
+    }
+
+    .floating-compare-btn {
+        bottom: 20px;
+        right: 20px;
+        padding: 12px 20px;
+    }
+
+    .floating-compare-btn .compare-label {
+        font-size: 14px;
+    }
+
+    .final-gear-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .final-gear-grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .final-gear-features-grid-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Small Mobile (480px - 767px) */
+@media (max-width: 767px) {
+    .final-gear-compare-wrapper {
+        padding: 15px 0;
+    }
+
+    .compare-table {
+        min-width: 600px;
+    }
+
+    .compare-btn {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+
+    .grid-item {
+        width: 100%;
+    }
+
+    .final-gear-grid-3 {
+        grid-template-columns: 1fr;
+    }
+
+    .final-gear-top-row {
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .final-gear-features-grid-list {
+        grid-template-columns: 1fr;
+    }
+
+    .final-gear-archive-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Extra Small (below 480px) */
+@media (max-width: 479px) {
+    .compare-btn {
+        padding: 6px 12px;
+        font-size: 11px;
+    }
+
+    .floating-compare-btn {
+        bottom: 15px;
+        right: 15px;
+        padding: 10px 15px;
+    }
+
+    .car-image {
+        height: 80px;
+    }
+
+    .final-gear-compare-wrapper {
+        padding: 10px;
+        gap: 15px;
+    }
+}
+
+/* =====================================================================
+   MODERN UI LAYER — Electric Blue / Midnight redesign
+   Appended last so it refines the base rules above (later source wins).
+   Covers: buttons, cards, single car page, filters, compare table,
+   pagination, floating bar — softer radii, layered shadows, gradient
+   accents, glow and subtle motion.
+   ===================================================================== */
+
+@keyframes fg-fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fg-pop     { 0% { transform: scale(.96); } 60% { transform: scale(1.03); } 100% { transform: scale(1); } }
+
+/* ---- Compare buttons (ghost -> gradient on hover) ---- */
+.compare-btn {
+    border: 1.5px solid var(--fg-primary);
+    border-radius: 999px;
+    color: var(--fg-primary);
+    background: var(--fg-white);
+    font-weight: 600;
+    box-shadow: var(--fg-shadow-sm);
+    transition: transform .25s var(--fg-ease), box-shadow .25s var(--fg-ease),
+                background .25s var(--fg-ease), color .25s var(--fg-ease), border-color .25s var(--fg-ease);
+}
+.compare-btn:hover {
+    background: var(--fg-grad);
+    border-color: transparent;
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: var(--fg-glow);
+}
+.compare-btn.in-compare {
+    background: var(--fg-grad);
+    border-color: transparent;
+    color: #fff;
+}
+.compare-btn.in-compare:hover { filter: brightness(1.06); }
+
+/* ---- Cards (archive + shortcode) ---- */
+.final-gear-card,
+.final-gear-shortcode-card {
+    border: 1px solid var(--fg-border);
+    border-radius: var(--fg-radius);
+    box-shadow: var(--fg-shadow-sm);
+    transition: transform .3s var(--fg-ease), box-shadow .3s var(--fg-ease);
+}
+.final-gear-card:hover,
+.final-gear-shortcode-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--fg-shadow-lg);
+}
+.final-gear-card:hover .card-image img,
+.final-gear-shortcode-card:hover .sc-card-image img { transform: scale(1.06); }
+.card-content h3,
+.sc-card-content h3 { color: var(--fg-ink); font-weight: 700; letter-spacing: -.2px; }
+
+.card-price,
+.sc-card-price {
+    background: var(--fg-grad);
+    border-radius: 999px;
+    box-shadow: var(--fg-glow);
+    letter-spacing: .2px;
+}
+
+/* Spec chips inside shortcode/archive cards */
+.sc-spec-item {
+    background: var(--fg-surface);
+    border: 1px solid var(--fg-border);
+    border-radius: 10px;
+    box-shadow: none;
+}
+.sc-item-text span  { color: var(--fg-ink); }
+.sc-item-text small { color: var(--fg-muted); letter-spacing: .4px; }
+
+/* Floating/absolute compare buttons on cards stay as filled pills */
+.final-gear-card .compare-btn,
+.final-gear-shortcode-card .sc-compare-btn {
+    border-radius: 999px;
+    background: var(--fg-grad);
+    color: #fff;
+    border: none;
+    box-shadow: var(--fg-shadow-md);
+}
+.final-gear-card:hover .compare-btn,
+.final-gear-shortcode-card:hover .sc-compare-btn { background: var(--fg-grad); color: #fff; }
+.final-gear-card .compare-btn:hover,
+.final-gear-shortcode-card .sc-compare-btn:hover { transform: translateY(-2px) scale(1.04); box-shadow: var(--fg-glow); }
+
+/* ---- "View all" CTA ---- */
+.view-all-btn {
+    background: var(--fg-grad);
+    color: #fff;
+    border-radius: 999px;
+    padding: 14px 34px;
+    box-shadow: var(--fg-glow);
+    transition: transform .25s var(--fg-ease), box-shadow .25s var(--fg-ease), filter .25s var(--fg-ease);
+}
+.view-all-btn:hover { color: #fff; transform: translateY(-2px); filter: brightness(1.07); box-shadow: var(--fg-shadow-lg); }
+
+/* ---- Single car page ---- */
+.final-gear-top-row { border-bottom: 1px solid var(--fg-border); padding-bottom: 22px; }
+.final-gear-brand {
+    display: inline-block;
+    color: var(--fg-primary);
+    background: rgba(37,99,235,.08);
+    font-weight: 600;
+    letter-spacing: .6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+}
+.final-gear-price-tag {
+    background: var(--fg-grad);
+    color: #fff;
+    border-radius: 999px;
+    padding: 12px 24px;
+    box-shadow: var(--fg-glow);
+    font-weight: 700;
+}
+.section-title {
+    position: relative;
+    border-left: none;
+    padding: 0 0 8px 0;
+    margin: 44px 0 22px;
+    font-weight: 700;
+    color: var(--fg-ink);
+}
+.section-title::after {
+    content: "";
+    position: absolute;
+    left: 0; bottom: 0;
+    width: 54px; height: 4px;
+    border-radius: 4px;
+    background: var(--fg-grad);
+}
+.grid-item {
+    border: 1px solid var(--fg-border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    background: var(--fg-white);
+    transition: transform .25s var(--fg-ease), box-shadow .25s var(--fg-ease), border-color .25s var(--fg-ease);
+}
+.grid-item:hover { transform: translateY(-3px); box-shadow: var(--fg-shadow-md); border-color: rgba(37,99,235,.35); }
+.item-text span  { color: var(--fg-ink); }
+.item-text small { color: var(--fg-muted); letter-spacing: .4px; }
+.grid-item .dashicons,
+.feature-pill .dashicons,
+.final-gear-features-grid-list li .dashicons { color: var(--fg-primary); }
+.feature-pill { background: var(--fg-surface); border: 1px solid var(--fg-border); border-radius: 999px; padding: 8px 14px; }
+
+#main-view { border-radius: 18px; box-shadow: var(--fg-shadow-md); }
+.gal-thumb { border-radius: 10px; }
+.gal-thumb:hover { transform: translateY(-2px); box-shadow: var(--fg-shadow-md); opacity: 1; }
+
+.sidebar-box {
+    border: 1px solid var(--fg-border);
+    border-radius: var(--fg-radius);
+    box-shadow: var(--fg-shadow-md);
+    padding: 26px;
+}
+.inquiry-box h4 { color: var(--fg-ink); font-weight: 700; margin-bottom: 14px; }
+
+/* ---- Filters ---- */
+.final-gear-filter-wrapper { border: 1px solid var(--fg-border); border-radius: var(--fg-radius); box-shadow: var(--fg-shadow-md); }
+.filter-item input,
+.filter-item select { border: 1px solid var(--fg-border); border-radius: 12px; background: var(--fg-surface); }
+.filter-item input:focus,
+.filter-item select:focus { border-color: var(--fg-primary); box-shadow: 0 0 0 3px rgba(37,99,235,.15); background: #fff; }
+.filter-reset-btn { background: var(--fg-grad); border-radius: 999px; box-shadow: var(--fg-glow); }
+.filter-reset-btn:hover { color: #fff; transform: translateY(-2px); filter: brightness(1.07); box-shadow: var(--fg-shadow-lg); }
+#filter-loader { color: var(--fg-primary); }
+
+/* ---- Pagination ---- */
+.final-gear-pagination li a,
+.final-gear-pagination li span { border: 1px solid var(--fg-border); border-radius: 12px; }
+.final-gear-pagination li a:hover { color: var(--fg-primary); border-color: rgba(37,99,235,.4); }
+.final-gear-pagination li span.current { background: var(--fg-grad); border-color: transparent; color: #fff; box-shadow: var(--fg-glow); }
+
+/* ---- Compare table & sidebar ---- */
+.compare-table-wrapper { border-radius: var(--fg-radius); box-shadow: var(--fg-shadow-md); }
+.compare-table thead th { background: var(--fg-surface); color: var(--fg-ink); }
+.compare-table tbody tr:hover td { background: rgba(37,99,235,.05); }
+.compare-table .field-label::before { background: var(--fg-grad); }
+.car-price { background: var(--fg-grad); color: #fff; border-radius: 999px; box-shadow: var(--fg-glow); }
+.car-image { border-radius: 14px; }
+.view-details { background: rgba(37,99,235,.1); color: var(--fg-primary); border-radius: 999px; }
+.view-details:hover { background: var(--fg-grad); color: #fff; box-shadow: var(--fg-glow); }
+.add-car-btn { border-radius: var(--fg-radius); border: 1.5px dashed rgba(37,99,235,.4); color: var(--fg-primary); background: rgba(37,99,235,.04); }
+.add-car-btn:hover { background: var(--fg-grad); border-color: transparent; color: #fff; box-shadow: var(--fg-glow); }
+.remove-car-btn { background: var(--fg-grad); box-shadow: var(--fg-glow); }
+.remove-car-btn:hover { filter: brightness(1.08); }
+
+/* ---- Floating compare bar ---- */
+.floating-compare-btn { background: var(--fg-grad); border-radius: 999px; box-shadow: var(--fg-glow); }
+.floating-compare-btn:hover { color: #fff; transform: translateY(-3px); filter: brightness(1.07); box-shadow: var(--fg-shadow-lg); }
+.floating-compare-btn .compare-count { background: #fff; color: var(--fg-primary); }
+
+/* ---- Subtle entrance + tap motion (respects reduced-motion) ---- */
+@media (prefers-reduced-motion: no-preference) {
+    .final-gear-archive-grid > *,
+    .final-gear-shortcode-grid > * { animation: fg-fade-up .5s var(--fg-ease) backwards; }
+    .final-gear-archive-grid > *:nth-child(2),  .final-gear-shortcode-grid > *:nth-child(2)  { animation-delay: .05s; }
+    .final-gear-archive-grid > *:nth-child(3),  .final-gear-shortcode-grid > *:nth-child(3)  { animation-delay: .10s; }
+    .final-gear-archive-grid > *:nth-child(4),  .final-gear-shortcode-grid > *:nth-child(4)  { animation-delay: .15s; }
+    .final-gear-archive-grid > *:nth-child(5),  .final-gear-shortcode-grid > *:nth-child(5)  { animation-delay: .20s; }
+    .final-gear-archive-grid > *:nth-child(6),  .final-gear-shortcode-grid > *:nth-child(6)  { animation-delay: .25s; }
+    .compare-btn.added-animation { animation: fg-pop .5s var(--fg-ease); }
+}
+/* =====================================================================
+   CUSTOMIZER LAYER (appended last so it wins over the rules above).
+   All values come from the WordPress Customizer via --fg-* variables
+   printed in <style id="fg-customizer-css">. Defaults live in the
+   Customizer class. This layer also re-skins the compare table to a
+   flat, clean, modern look (no gradients / glow).
+   ===================================================================== */
+
+/* ---- CARDS (archive + shortcode) ---- */
+.final-gear-card,
+.final-gear-shortcode-card {
+    background: var(--fg-card-bg);
+    border: 1px solid var(--fg-card-border);
+}
+.card-content h3,
+.sc-card-content h3 { color: var(--fg-card-title); }
+
+.card-price,
+.sc-card-price {
+    background: var(--fg-card-price-bg);
+    color: var(--fg-card-price-text);
+    box-shadow: none;
+}
+.sc-spec-item {
+    background: var(--fg-chip-bg);
+    border: 1px solid var(--fg-card-border);
+    box-shadow: none;
+}
+.sc-item-text span  { color: var(--fg-chip-text); }
+.sc-item-text small { color: var(--fg-chip-label); }
+
+.view-all-btn {
+    background: var(--fg-viewall-bg);
+    color: var(--fg-viewall-text);
+    box-shadow: none;
+}
+.view-all-btn:hover {
+    background: var(--fg-viewall-hover-bg);
+    color: var(--fg-viewall-hover-text);
+    filter: none;
+    box-shadow: none;
+}
+
+/* ---- SINGLE CAR PAGE ---- */
+.final-gear-brand {
+    background: var(--fg-single-brand-bg);
+    color: var(--fg-single-brand-text);
+}
+.final-gear-price-tag {
+    background: var(--fg-single-price-bg);
+    color: var(--fg-single-price-text);
+    box-shadow: none;
+}
+.section-title { color: var(--fg-section-title); }
+.section-title::after { background: var(--fg-section-accent); }
+
+.grid-item {
+    background: var(--fg-spec-bg);
+    border: 1px solid var(--fg-spec-border);
+}
+.item-text span { color: var(--fg-spec-text); }
+.grid-item .dashicons,
+.feature-pill .dashicons,
+.final-gear-features-grid-list li .dashicons { color: var(--fg-spec-icon); }
+
+.feature-pill {
+    background: var(--fg-feature-bg);
+    color: var(--fg-feature-text);
+}
+.sidebar-box {
+    background: var(--fg-sidebar-bg);
+    border: 1px solid var(--fg-sidebar-border);
+}
+
+/* ---- COMPARE TRIGGER BUTTON (cards + single) ---- */
+.compare-btn {
+    background: var(--fg-cmpbtn-bg);
+    color: var(--fg-cmpbtn-text);
+    border: 1.5px solid var(--fg-cmpbtn-border);
+    box-shadow: none;
+}
+.compare-btn:hover {
+    background: var(--fg-cmpbtn-hover-bg);
+    color: var(--fg-cmpbtn-hover-text);
+    border-color: var(--fg-cmpbtn-hover-bg);
+    box-shadow: none;
+    transform: none;
+}
+.compare-btn.in-compare {
+    background: var(--fg-cmpbtn-active-bg);
+    color: var(--fg-cmpbtn-active-text);
+    border-color: var(--fg-cmpbtn-active-bg);
+}
+.compare-btn.in-compare:hover { filter: brightness(1.05); }
+
+/* Filled pill on cards (sits over the photo) */
+.final-gear-card .compare-btn,
+.final-gear-shortcode-card .sc-compare-btn {
+    background: var(--fg-cmpbtn-active-bg);
+    color: var(--fg-cmpbtn-active-text);
+    border: none;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, .25);
+}
+.final-gear-card:hover .compare-btn,
+.final-gear-shortcode-card:hover .sc-compare-btn {
+    background: var(--fg-cmpbtn-hover-bg);
+    color: var(--fg-cmpbtn-hover-text);
+}
+.final-gear-card .compare-btn:hover,
+.final-gear-shortcode-card .sc-compare-btn:hover {
+    background: var(--fg-cmpbtn-hover-bg);
+    color: var(--fg-cmpbtn-hover-text);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, .25);
+}
+
+/* ---- COMPARE TABLE — clean, modern, flat ---- */
+.final-gear-compare-wrapper { background: transparent; }
+
+.compare-table-wrapper {
+    background: var(--fg-cmp-table-bg);
+    border: 1px solid var(--fg-cmp-border);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+}
+.compare-table { background: var(--fg-cmp-table-bg); }
+.compare-table thead th {
+    background: var(--fg-cmp-header-bg);
+    color: var(--fg-cmp-value);
+    border-bottom: 1px solid var(--fg-cmp-border);
+}
+.compare-table th,
+.compare-table td { border-bottom: 1px solid var(--fg-cmp-border); }
+.compare-table .compare-col { background: var(--fg-cmp-table-bg); }
+.compare-table .field-label-col { color: var(--fg-cmp-value); }
+
+.compare-table .field-label {
+    background: transparent;
+    color: var(--fg-cmp-label);
+    font-weight: 500;
+}
+.compare-table .field-label::before { display: none; }     /* drop the accent bar */
+.compare-table .field-value { color: var(--fg-cmp-value); }
+.compare-table tbody tr:hover td { background: var(--fg-cmp-row-hover); }
+
+.car-title { color: var(--fg-cmp-cartitle); }
+.car-price {
+    background: var(--fg-cmp-price-bg);
+    color: var(--fg-cmp-price-text);
+    border-radius: 8px;
+    box-shadow: none;
+    font-weight: 600;
+}
+.car-image {
+    background: var(--fg-cmp-row-hover);
+    border-radius: 10px;
+    box-shadow: none;
+}
+.car-image:hover { transform: none; box-shadow: none; }
+.car-image:hover img { transform: none; }
+
+.view-details {
+    background: var(--fg-cmp-viewdetails-bg);
+    color: var(--fg-cmp-viewdetails-text);
+    border-radius: 8px;
+    box-shadow: none;
+}
+.view-details:hover {
+    background: var(--fg-cmp-viewdetails-text);
+    color: #fff;
+    transform: none;
+    box-shadow: none;
+}
+
+.add-car-btn {
+    background: var(--fg-cmp-addbtn-bg);
+    border: 1px dashed var(--fg-cmp-addbtn-border);
+    color: var(--fg-cmp-addbtn-text);
+    border-radius: 12px;
+    box-shadow: none;
+}
+.add-car-btn:hover {
+    background: var(--fg-cmp-addbtn-hover-bg);
+    border-color: var(--fg-cmp-addbtn-hover-text);
+    color: var(--fg-cmp-addbtn-hover-text);
+    transform: none;
+    box-shadow: none;
+}
+.add-car-btn:hover .plus-icon { transform: none; }
+
+.remove-car-btn {
+    background: var(--fg-cmp-remove-bg);
+    color: var(--fg-cmp-remove-text);
+    border: 3px solid var(--fg-cmp-table-bg);
+    box-shadow: none;
+}
+.remove-car-btn:hover {
+    background: var(--fg-cmp-remove-bg);
+    filter: brightness(.95);
+    transform: scale(1.08);
+    box-shadow: none;
+}
+
+/* ---- FLOATING COMPARE BAR ---- */
+.floating-compare-btn {
+    background: var(--fg-float-bg);
+    color: var(--fg-float-text);
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, .18);
+}
+.floating-compare-btn:hover {
+    color: var(--fg-float-text);
+    filter: brightness(1.06);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(15, 23, 42, .22);
+}
+.floating-compare-btn .compare-count {
+    background: var(--fg-float-count-bg);
+    color: var(--fg-float-count-text);
+}
+.floating-compare-btn .compare-label { color: var(--fg-float-text); }
+
+/* ---- SINGLE PAGE DESCRIPTION ---- */
+.final-gear-description,
+.final-gear-description p,
+.final-gear-description li { font-size: 14px; }
+
+/* ---- FILTER VEHICLES (customizer-driven) ---- */
+.final-gear-filter-wrapper {
+    background: var(--fg-filter-bg);
+    border: 1px solid var(--fg-filter-border);
+}
+.filter-title { color: var(--fg-filter-title); }
+.filter-item label { color: var(--fg-filter-title); }
+
+.filter-item input,
+.filter-item select {
+    background: var(--fg-filter-input-bg);
+    color: var(--fg-filter-input-text);
+    border: 1px solid var(--fg-filter-input-border);
+}
+.filter-item input:focus,
+.filter-item select:focus {
+    border-color: var(--fg-filter-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--fg-filter-accent) 18%, transparent);
+    background: #fff;
+}
+/* No custom dropdown arrow — keep filter selects as clean flat fields. */
+.filter-item select {
+    background-color: var(--fg-filter-input-bg);
+    background-image: none;
+    padding-right: 12px;
+}
+
+.filter-reset-btn {
+    background: var(--fg-filter-reset-bg);
+    color: var(--fg-filter-reset-text);
+    box-shadow: none;
+}
+.filter-reset-btn:hover {
+    background: var(--fg-filter-reset-hover-bg);
+    color: var(--fg-filter-reset-hover-text);
+    transform: none;
+    box-shadow: none;
+}
+#filter-loader { color: var(--fg-filter-accent); }
+
+/* ---- Uniform 5px corners (overrides the pill/round radii above) ---- */
+.card-price,
+.sc-card-price,
+.compare-btn,
+.final-gear-card .compare-btn,
+.final-gear-shortcode-card .sc-compare-btn,
+.view-all-btn,
+.view-details,
+.final-gear-price-tag,
+.final-gear-brand {
+    border-radius: 5px;
+}
+
+/* ---- Sidebar / Contact box heading (customizer-driven) ---- */
+.inquiry-box h4 { color: var(--fg-contact-heading); }
+
+/* ---- Single-page widget area (Appearance → Widgets) ---- */
+.fg-widget-area { margin-top: 20px; }
+.fg-widget { margin-bottom: 20px; }
+.fg-widget:last-child { margin-bottom: 0; }
+.fg-widget-title {
+    color: var(--fg-contact-heading);
+    margin: 0 0 14px;
+    font-weight: 700;
+}
+.fg-widget ul { margin: 0; padding-left: 18px; }
+
+/* =====================================================================
+   COMPACT OVERLAY CARD (.fg-card) — title + price + compare, all on image
+   ===================================================================== */
+.fg-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0;
+    background: #0b1220;
+    line-height: 0;
+}
+.fg-card__link {
+    display: block;
+    position: relative;
+    text-decoration: none !important;
+}
+.fg-card__img {
+    display: block;
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+    border-radius: 0 !important;
+}
+
+/* Compare button — top-right on the image */
+.fg-card .fg-card__compare {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    color: #fff;
+    background: rgba(16, 33, 39, .55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: background .3s ease, color .3s ease;
+}
+.fg-card .fg-card__compare .compare-icon { font-size: 12px; line-height: 1; }
+.fg-card .fg-card__compare:hover,
+.fg-card .fg-card__compare.in-compare { background: #102127; color: #fff; }
+
+/* Bottom "water" bar — equal height on every card, title 70% / price 30% */
+.fg-card__bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 12px;
+    background: rgba(16, 33, 39, .45);   /* water */
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: background .3s ease;
+}
+.fg-card:hover .fg-card__bar { background: #102127; }
+
+.fg-card__title,
+.fg-card__price {
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+.fg-card__title {
+    flex: 0 0 70%;
+    max-width: 70%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.fg-card__price {
+    flex: 0 0 30%;
+    max-width: 30%;
+    text-align: right;
+}
